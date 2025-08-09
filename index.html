@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shivansh's Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page portfolio design with a header, an introduction, and two distinct interactive sections for each project. Users can click tabs to switch between project "simulations". This structure was chosen to transform the static report text into an engaging, hands-on experience, allowing users to directly interact with mock-ups of the projects' core features (data filtering, map interaction) rather than just reading about them. This provides a more intuitive and memorable demonstration of the developer's skills. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Project descriptions. Goal: Engage & Inform. Viz: Interactive tabbed sections. Interaction: Click tabs to switch views. Justification: Creates a focused view for each project. Library: JS.
+        - Report Info: Environmental data analysis. Goal: Demonstrate data visualization. Viz: Chart.js Line Chart. Interaction: Filter buttons update chart data. Justification: Directly simulates the data visualization capability mentioned. Library: Chart.js.
+        - Report Info: LBS application. Goal: Demonstrate mobile UI/UX. Viz: Mock map with HTML/CSS icons. Interaction: Filter buttons toggle icon visibility. Justification: Simulates the app's core feature visually. Library: JS + Tailwind.
+        - Report Info: Technology list. Goal: Quick skill overview. Viz: Styled tags. Interaction: Hover effects. Justification: Clear and standard UI for skills. Library: Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .tab-active {
+            background-color: #8D8741;
+            color: #FDFBF8;
+        }
+        .tab-inactive {
+            background-color: #EAE7DC;
+            color: #659DBD;
+        }
+        .tech-tag {
+            background-color: #EAE7DC;
+            color: #8D8741;
+            transition: all 0.3s ease;
+        }
+        .tech-tag:hover {
+            background-color: #8D8741;
+            color: #FDFBF8;
+            transform: translateY(-2px);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#659DBD]">Shivansh's Portfolio</h1>
+            <p class="mt-2 text-lg text-gray-600">Exploring Data Through Interactive Applications</p>
+        </header>
+
+        <main class="bg-white rounded-2xl shadow-lg p-6 md:p-10">
+            
+            <div class="mb-8">
+                <div class="flex justify-center border-b-2 border-gray-200">
+                    <button id="tab-webgis" class="tab-active text-lg font-medium py-3 px-6 rounded-t-lg focus:outline-none transition-colors duration-300">Environmental WebGIS</button>
+                    <button id="tab-lbs" class="tab-inactive text-lg font-medium py-3 px-6 rounded-t-lg focus:outline-none transition-colors duration-300">Local Explorer</button>
+                </div>
+            </div>
+
+            <div id="content-webgis">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-[#8D8741] mb-4">Environmental Monitoring WebGIS</h2>
+                        <div class="text-base space-y-3 text-gray-700">
+                            <p>This section provides an interactive simulation of the Environmental Monitoring WebGIS application. The goal was to develop a full-stack solution for visualizing and analyzing environmental data like air quality and deforestation from open-source datasets. You can interact with the controls below to see how the application would dynamically present this data.</p>
+                            <ul class="list-disc list-inside space-y-2 pl-2">
+                                <li>Designed a responsive UI in React.js for filtering data by type and time.</li>
+                                <li>Leveraged PostGIS for spatial data management and created REST APIs in Node.js.</li>
+                                <li>Used Python (pandas, NumPy) to process and prepare raw data.</li>
+                                <li>Integrated ArcGIS for advanced spatial analysis and thematic map generation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-[#F7F6F1] p-6 rounded-xl shadow-inner">
+                        <div class="flex justify-center space-x-2 mb-4">
+                            <button id="filter-air" class="bg-[#659DBD] text-white py-2 px-4 rounded-full text-sm font-semibold">Air Quality</button>
+                            <button id="filter-deforestation" class="bg-gray-300 text-gray-700 py-2 px-4 rounded-full text-sm font-semibold">Deforestation</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="environmentalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-lbs" class="hidden">
+                 <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-[#8D8741] mb-4">Local Explorer - An LBS Application</h2>
+                        <div class="text-base space-y-3 text-gray-700">
+                            <p>Here you can see a mock-up of the Local Explorer, a mobile-responsive web application designed to help users discover nearby points of interest. The application was engineered to process real-time user location data and query a MongoDB database to find relevant locations. Click the filter buttons to see how the map dynamically updates to guide the user.</p>
+                             <ul class="list-disc list-inside space-y-2 pl-2">
+                                <li>Engineered a mobile-responsive web application using React.js.</li>
+                                <li>Built a Node.js backend to process user location data and query MongoDB.</li>
+                                <li>Created and consumed REST APIs to manage user data and location queries.</li>
+                                <li>Implemented WebGIS principles to display points of interest on a dynamic, user-friendly map.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-[#F7F6F1] p-4 rounded-xl shadow-inner">
+                        <div class="aspect-w-1 aspect-h-1 bg-[#DAE7F0] rounded-lg relative overflow-hidden">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ring-4 ring-blue-300">
+                                <div class="w-2 h-2 bg-white rounded-full"></div>
+                            </div>
+                            <div id="poi-restaurant-1" class="poi restaurant absolute top-[25%] left-[30%] text-2xl">🍔</div>
+                            <div id="poi-park-1" class="poi park absolute top-[40%] left-[70%] text-2xl">🌳</div>
+                            <div id="poi-restaurant-2" class="poi restaurant absolute top-[65%] left-[60%] text-2xl">🍕</div>
+                            <div id="poi-park-2" class="poi park absolute top-[70%] left-[20%] text-2xl">🌲</div>
+                        </div>
+                        <div class="flex justify-center space-x-2 mt-4">
+                            <button id="filter-restaurants" class="bg-[#659DBD] text-white py-2 px-4 rounded-full text-sm font-semibold">Restaurants</button>
+                            <button id="filter-parks" class="bg-[#659DBD] text-white py-2 px-4 rounded-full text-sm font-semibold">Parks</button>
+                            <button id="filter-all" class="bg-gray-300 text-gray-700 py-2 px-4 rounded-full text-sm font-semibold">Show All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t-2 border-gray-200">
+                <h3 class="text-center text-2xl font-bold text-[#659DBD] mb-6">Technology Stack</h3>
+                <div class="flex flex-wrap justify-center gap-3 md:gap-4">
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">React.js</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">Node.js</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">PostGIS</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">ArcGIS</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">Python</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">Pandas</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">NumPy</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">MongoDB</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">REST APIs</span>
+                    <span class="tech-tag font-medium py-2 px-4 rounded-full">WebGIS</span>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const tabWebGIS = document.getElementById('tab-webgis');
+        const tabLBS = document.getElementById('tab-lbs');
+        const contentWebGIS = document.getElementById('content-webgis');
+        const contentLBS = document.getElementById('content-lbs');
+
+        const chartData = {
+            airQuality: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                data: [30, 45, 40, 55, 65, 60],
+                title: 'Air Quality Index (AQI)',
+                borderColor: '#659DBD'
+            },
+            deforestation: {
+                labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+                data: [10, 12, 15, 18, 22, 25],
+                title: 'Deforestation Rate (km²/year)',
+                borderColor: '#DAA520'
+            }
+        };
+
+        let environmentalChart;
+
+        function initChart(dataType) {
+            const ctx = document.getElementById('environmentalChart').getContext('2d');
+            if (environmentalChart) {
+                environmentalChart.destroy();
+            }
+            environmentalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData[dataType].labels,
+                    datasets: [{
+                        label: chartData[dataType].title,
+                        data: chartData[dataType].data,
+                        fill: false,
+                        borderColor: chartData[dataType].borderColor,
+                        tension: 0.1,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: chartData[dataType].title
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function setupTab(activeTab, inactiveTab, activeContent, inactiveContent) {
+            activeTab.classList.remove('tab-inactive');
+            activeTab.classList.add('tab-active');
+            inactiveTab.classList.remove('tab-active');
+            inactiveTab.classList.add('tab-inactive');
+            activeContent.classList.remove('hidden');
+            inactiveContent.classList.add('hidden');
+        }
+
+        tabWebGIS.addEventListener('click', () => {
+            setupTab(tabWebGIS, tabLBS, contentWebGIS, contentLBS);
+        });
+
+        tabLBS.addEventListener('click', () => {
+            setupTab(tabLBS, tabWebGIS, contentLBS, contentWebGIS);
+        });
+
+        const filterAirBtn = document.getElementById('filter-air');
+        const filterDeforestationBtn = document.getElementById('filter-deforestation');
+
+        filterAirBtn.addEventListener('click', () => {
+            initChart('airQuality');
+            filterAirBtn.classList.add('bg-[#659DBD]', 'text-white');
+            filterAirBtn.classList.remove('bg-gray-300', 'text-gray-700');
+            filterDeforestationBtn.classList.add('bg-gray-300', 'text-gray-700');
+            filterDeforestationBtn.classList.remove('bg-[#659DBD]', 'text-white');
+        });
+
+        filterDeforestationBtn.addEventListener('click', () => {
+            initChart('deforestation');
+            filterDeforestationBtn.classList.add('bg-[#659DBD]', 'text-white');
+            filterDeforestationBtn.classList.remove('bg-gray-300', 'text-gray-700');
+            filterAirBtn.classList.add('bg-gray-300', 'text-gray-700');
+            filterAirBtn.classList.remove('bg-[#659DBD]', 'text-white');
+        });
+
+        const filterRestaurantsBtn = document.getElementById('filter-restaurants');
+        const filterParksBtn = document.getElementById('filter-parks');
+        const filterAllBtn = document.getElementById('filter-all');
+        const pois = document.querySelectorAll('.poi');
+
+        function filterPOIs(category) {
+            pois.forEach(poi => {
+                if (category === 'all' || poi.classList.contains(category)) {
+                    poi.style.display = 'block';
+                } else {
+                    poi.style.display = 'none';
+                }
+            });
+        }
+
+        filterRestaurantsBtn.addEventListener('click', () => filterPOIs('restaurant'));
+        filterParksBtn.addEventListener('click', () => filterPOIs('park'));
+        filterAllBtn.addEventListener('click', () => filterPOIs('all'));
+        
+        window.onload = () => {
+            initChart('airQuality');
+            filterPOIs('all');
+        };
+
+    </script>
+</body>
+</html>
